@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy New Year 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #090b16;
+      --bg-mid: #14172b;
+      --surface: rgba(255, 255, 255, 0.06);
+      --surface-strong: rgba(255, 255, 255, 0.11);
+      --border: rgba(244, 194, 178, 0.24);
+      --text: #fbf6f3;
+      --muted: #d6c5bf;
+      --rose: #f3b5a3;
+      --gold: #f6d59b;
+      --seal: #8f2d3c;
+      --seal-dark: #5e1924;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at 50% 0%, #1d2140 0%, var(--bg-deep) 68%);
+      color: var(--text);
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    canvas#skyCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 20px;
+      backdrop-filter: blur(12px);
+      background: rgba(9, 11, 22, 0.65);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .brand {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.25rem;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button, .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-strong);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    button:hover, .btn:hover {
+      background: rgba(243, 181, 163, 0.2);
+      border-color: var(--rose);
+      transform: translateY(-1px);
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, #e59c89, #d4a66a);
+      color: #191216;
+      border: none;
+      font-weight: 600;
+    }
+
+    /* Envelope Gate */
+    .envelope-gate {
+      position: relative;
+      z-index: 10;
+      min-height: calc(100vh - 64px);
+      display: grid;
+      place-items: center;
+      padding: 28px 18px;
+    }
+
+    .envelope-card {
+      text-align: center;
+      max-width: 440px;
+      width: 100%;
+    }
+
+    .envelope {
+      position: relative;
+      width: 300px;
+      height: 195px;
+      margin: 0 auto 24px;
+      border-radius: 14px;
+      background: linear-gradient(160deg, #272b4d, #181b33);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .envelope::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, transparent 49%, rgba(246, 213, 155, 0.18) 50%, transparent 51%);
+    }
+
+    .wax-seal {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #b54152, var(--seal-dark));
+      border: 2px solid rgba(246, 213, 155, 0.55);
+      display: grid;
+      place-items: center;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 1.45rem;
+      color: var(--gold);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Main Card */
+    .card-container {
+      position: relative;
+      z-index: 10;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 36px 20px 96px;
+      display: none;
+    }
+
+    .card-container.open { display: block; }
+
+    .hero {
+      text-align: center;
+      padding: 28px 16px 36px;
+    }
+
+    .eyebrow {
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      font-size: 0.78rem;
+      color: var(--rose);
+      margin-bottom: 10px;
+    }
+
+    h1, h2, h3 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    h1 {
+      font-size: clamp(2.4rem, 6vw, 4rem);
+      line-height: 1.08;
+      color: var(--text);
+    }
+
+    .subtitle {
+      color: var(--muted);
+      max-width: 560px;
+      margin: 14px auto 24px;
+      line-height: 1.65;
+    }
+
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(68px, 1fr));
+      gap: 10px;
+      max-width: 440px;
+      margin: 0 auto 18px;
+    }
+
+    .unit {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 8px;
+    }
+
+    .unit strong {
+      display: block;
+      font-size: 1.6rem;
+      color: var(--gold);
+    }
+
+    .unit span {
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .section {
+      margin-top: 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .section-head h2 {
+      font-size: 2rem;
+      color: var(--rose);
+    }
+
+    /* Polaroid Gallery */
+    .polaroid-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 18px;
+    }
+
+    .polaroid {
+      background: #f8f2ec;
+      color: #221c1d;
+      border-radius: 6px;
+      padding: 10px 10px 14px;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .polaroid-frame {
+      aspect-ratio: 4 / 3;
+      border-radius: 4px;
+      overflow: hidden;
+      background: #1c1e33;
+      cursor: pointer;
+    }
+
+    .polaroid-frame img,
+    .polaroid-frame svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .polaroid input {
+      width: 100%;
+      border: 1px solid rgba(34, 28, 29, 0.16);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      background: #fff;
+      color: #221c1d;
+    }
+
+    .polaroid-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .polaroid-meta button {
+      padding: 4px 9px;
+      font-size: 0.78rem;
+      color: #221c1d;
+      background: rgba(34, 28, 29, 0.08);
+      border-color: rgba(34, 28, 29, 0.18);
+    }
+
+    /* Memory Jar & Lanterns */
+    .jar-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+
+    .slip {
+      max-width: 520px;
+      padding: 16px 20px;
+      border-radius: 14px;
+      background: rgba(246, 213, 155, 0.12);
+      border: 1px solid rgba(246, 213, 155, 0.35);
+      font-family: "Cormorant Garamond", serif;
+      font-size: 1.35rem;
+      font-style: italic;
+    }
+
+    .lantern-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .lantern-row input {
+      flex: 1 1 240px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      padding: 10px 16px;
+    }
+
+    .lantern-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .lantern-chip {
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(246, 213, 155, 0.16);
+      border: 1px solid rgba(246, 213, 155, 0.4);
+      font-size: 0.85rem;
+    }
+
+    .closing {
+      text-align: center;
+      margin-top: 32px;
+      padding: 28px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(243, 181, 163, 0.14), rgba(246, 213, 155, 0.08));
+      border: 1px solid var(--border);
+    }
+
+    .closing p {
+      font-family: "Cormorant Garamond", serif;
+      font-size: 1.6rem;
+      margin: 0 0 8px;
+    }
+
+    /* Drawer */
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: -420px;
+      width: min(400px, 100vw);
+      height: 100vh;
+      z-index: 40;
+      background: #121528;
+      border-left: 1px solid var(--border);
+      padding: 22px;
+      overflow-y: auto;
+      transition: right 0.25s ease;
+      box-shadow: var(--shadow);
+    }
+
+    .drawer.open { right: 0; }
+
+    .drawer label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin: 12px 0 5px;
+    }
+
+    .drawer input, .drawer textarea {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      padding: 9px 11px;
+      font-family: inherit;
+    }
+
+    .drawer-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(5, 7, 15, 0.9);
+      display: none;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .lightbox.open { display: grid; }
+
+    .lightbox-inner {
+      max-width: 780px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .lightbox-inner img,
+    .lightbox-inner svg {
+      max-height: 70vh;
+      max-width: 100%;
+      border-radius: 10px;
+      background: #f8f2ec;
+    }
+
+    .lightbox-bar {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="skyCanvas"></canvas>
+
+  <header class="topbar">
+    <div class="brand" id="brandTitle">2027 · For You</div>
+    <div class="actions">
+      <button id="soundBtn" type="button">Sound: Off</button>
+      <button id="burstBtn" type="button">Fireworks</button>
+      <button id="customizeBtn" type="button" class="primary">Customize</button>
+    </div>
+  </header>
+
+  <section class="envelope-gate" id="envelopeGate">
+    <div class="envelope-card">
+      <p class="eyebrow">A Midnight Letter</p>
+      <div class="envelope" id="envelopeBtn" role="button" tabindex="0" aria-label="Open New Year envelope">
+        <div class="wax-seal">27</div>
+      </div>
+      <h1>Tap the seal to open</h1>
+      <p class="subtitle">Made with our favorite moments, wishes for 2027, and a few Polaroids.</p>
+    </div>
+  </section>
+
+  <main class="card-container" id="cardApp">
+    <section class="hero">
+      <p class="eyebrow">Happy New Year 2027</p>
+      <h1 id="heroHeading">Here’s to another year with you</h1>
+      <p class="subtitle" id="heroSubtitle">Every detour, coffee run, and late-night laugh led right here.</p>
+      <div class="countdown" aria-label="Countdown to 2027">
+        <div class="unit"><strong id="cdDays">00</strong><span>Days</span></div>
+        <div class="unit"><strong id="cdHours">00</strong><span>Hours</span></div>
+        <div class="unit"><strong id="cdMins">00</strong><span>Mins</span></div>
+        <div class="unit"><strong id="cdSecs">00</strong><span>Secs</span></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Our Year in Polaroids</h2>
+        <div class="actions">
+          <label class="btn">
+            Add Photos
+            <input id="photoUpload" type="file" accept="image/*" multiple hidden />
+          </label>
+          <button id="exportJsonBtn" type="button">Export JSON</button>
+          <label class="btn">
+            Import JSON
+            <input id="importJsonInput" type="file" accept="application/json" hidden />
+          </label>
+        </div>
+      </div>
+      <div class="polaroid-grid" id="polaroidGrid"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Memory Jar</h2>
+        <button id="drawSlipBtn" type="button">Draw a Slip</button>
+      </div>
+      <div class="jar-box">
+        <div class="slip" id="activeSlip">Tap “Draw a Slip” for a memory.</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Lantern Wishes for 2027</h2>
+      </div>
+      <div class="lantern-row">
+        <input id="wishInput" type="text" placeholder="Write a wish we want to chase this year..." />
+        <button id="sendWishBtn" type="button" class="primary">Release Lantern</button>
+      </div>
+      <div class="lantern-list" id="lanternList"></div>
+    </section>
+
+    <section class="closing">
+      <p id="closingNote">Wherever 2027 takes us, I’m choosing you every single time.</p>
+      <small id="signatureText">Forever yours</small>
+    </section>
+  </main>
+
+  <aside class="drawer" id="drawer" aria-label="Customize card">
+    <div class="section-head">
+      <h3>Customize</h3>
+      <button id="closeDrawerBtn" type="button">Close</button>
+    </div>
+    <label for="gfNameInput">Her Name</label>
+    <input id="gfNameInput" type="text" placeholder="e.g., Maya" />
+    <label for="yourNameInput">Your Name</label>
+    <input id="yourNameInput" type="text" placeholder="e.g., Alex" />
+    <label for="closingInput">Closing Note</label>
+    <textarea id="closingInput" rows="3"></textarea>
+    <label for="slipsInput">Memory Jar Slips (one per line)</label>
+    <textarea id="slipsInput" rows="5"></textarea>
+    <label for="drawerPhotoInput">Attach Polaroid Photos</label>
+    <input id="drawerPhotoInput" type="file" accept="image/*" multiple />
+    <div class="drawer-actions">
+      <button id="saveSettingsBtn" type="button" class="primary">Save</button>
+      <button id="resetSettingsBtn" type="button">Reset Defaults</button>
+    </div>
+  </aside>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <div class="lightbox-inner">
+      <div id="lightboxMedia"></div>
+      <p id="lightboxCaption" class="subtitle"></p>
+      <div class="lightbox-bar">
+        <button id="prevPhotoBtn" type="button">← Prev</button>
+        <button id="nextPhotoBtn" type="button">Next →</button>
+        <button id="closeLightboxBtn" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "ny2027_card_state_v1";
+
+    const DEFAULT_POLAROIDS = [
+      {
+        id: "p1",
+        caption: "Golden hour walks",
+        date: "Spring 2026",
+        svg: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f6c59f"/><stop offset="100%" stop-color="#8b4d6b"/></linearGradient></defs><rect width="400" height="300" fill="url(#g1)"/><circle cx="290" cy="95" r="46" fill="#ffe7bd" opacity="0.9"/><path d="M0 230 Q120 170 230 225 T400 205 L400 300 L0 300 Z" fill="#231c36"/></svg>`
+      },
+      {
+        id: "p2",
+        caption: "Midnight coffee & plans",
+        date: "Autumn 2026",
+        svg: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="300" fill="#1d2238"/><circle cx="200" cy="155" r="88" fill="#f3b5a3" opacity="0.22"/><rect x="135" y="120" width="120" height="96" rx="18" fill="#f8f2ec"/><path d="M255 142 h24 a18 18 0 0 1 0 36 h-24" fill="none" stroke="#f8f2ec" stroke-width="12"/></svg>`
+      },
+      {
+        id: "p3",
+        caption: "Under the fireworks",
+        date: "New Year 2027",
+        svg: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="300" fill="#0d1226"/><g stroke="#f6d59b" stroke-width="2.5"><line x1="200" y1="55" x2="200" y2="165"/><line x1="145" y1="110" x2="255" y2="110"/><line x1="160" y1="70" x2="240" y2="150"/><line x1="240" y1="70" x2="160" y2="150"/></g><circle cx="200" cy="110" r="9" fill="#f3b5a3"/></svg>`
+      }
+    ];
+
+    const DEFAULT_STATE = {
+      gfName: "",
+      yourName: "",
+      closingNote: "Wherever 2027 takes us, I’m choosing you every single time.",
+      slips: [
+        "That laugh we couldn't hold back in the rain.",
+        "Sharing one pair of headphones on a long ride.",
+        "Every 'just five more minutes' morning."
+      ],
+      lanterns: ["See the northern lights", "Cook a 5-course dinner"],
+      polaroids: DEFAULT_POLAROIDS
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          polaroids: Array.isArray(parsed.polaroids) && parsed.polaroids.length
+            ? parsed.polaroids
+            : structuredClone(DEFAULT_POLAROIDS)
+        };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    let state = loadState();
+    let lightboxIndex = 0;
+    let audioCtx = null;
+    let soundOn = false;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        // Fallback if localStorage quota is exceeded by large images
+        const lightweight = {
+          ...state,
+          polaroids: state.polaroids.map((p, idx) =>
+            p.dataUrl ? DEFAULT_POLAROIDS[idx % DEFAULT_POLAROIDS.length] : p
+          )
+        };
+        state = lightweight;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      }
+    }
+
+    function compressImage(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 900;
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              const scale = Math.min(maxDim / width, maxDim / height);
+              width = Math.round(width * scale);
+              height = Math.round(height * scale);
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL("image/jpeg", 0.78));
+          };
+          img.onerror = () => resolve(null);
+          img.src = reader.result;
+        };
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handlePhotoFiles(fileList) {
+      for (const file of Array.from(fileList || [])) {
+        if (!file.type.startsWith("image/")) continue;
+        const dataUrl = await compressImage(file);
+        if (dataUrl) {
+          state.polaroids.push({
+            id: "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            caption: file.name.replace(/\.[^.]+$/, ""),
+            date: "2026–2027",
+            dataUrl
+          });
+        }
+      }
+      saveState();
+      renderPolaroids();
+    }
+
+    function renderPolaroids() {
+      const grid = document.getElementById("polaroidGrid");
+      grid.innerHTML = "";
+      state.polaroids.forEach((p, idx) => {
+        const card = document.createElement("article");
+        card.className = "polaroid";
+
+        const frame = document.createElement("div");
+        frame.className = "polaroid-frame";
+        if (p.dataUrl) {
+          const img = document.createElement("img");
+          img.src = p.dataUrl;
+          img.alt = p.caption || "Memory photo";
+          frame.appendChild(img);
+        } else {
+          frame.innerHTML = p.svg || DEFAULT_POLAROIDS[0].svg;
+        }
+        frame.addEventListener("click", () => openLightbox(idx));
+
+        const capInput = document.createElement("input");
+        capInput.value = p.caption || "";
+        capInput.placeholder = "Caption";
+        capInput.addEventListener("change", () => {
+          p.caption = capInput.value;
+          saveState();
+        });
+
+        const dateInput = document.createElement("input");
+        dateInput.value = p.date || "";
+        dateInput.placeholder = "Date";
+        dateInput.addEventListener("change", () => {
+          p.date = dateInput.value;
+          saveState();
+        });
+
+        const meta = document.createElement("div");
+        meta.className = "polaroid-meta";
+
+        const leftBtn = document.createElement("button");
+        leftBtn.type = "button";
+        leftBtn.textContent = "←";
+        leftBtn.disabled = idx === 0;
+        leftBtn.addEventListener("click", () => {
+          [state.polaroids[idx - 1], state.polaroids[idx]] = [state.polaroids[idx], state.polaroids[idx - 1]];
+          saveState();
+          renderPolaroids();
+        });
+
+        const rightBtn = document.createElement("button");
+        rightBtn.type = "button";
+        rightBtn.textContent = "→";
+        rightBtn.disabled = idx === state.polaroids.length - 1;
+        rightBtn.addEventListener("click", () => {
+          [state.polaroids[idx + 1], state.polaroids[idx]] = [state.polaroids[idx], state.polaroids[idx + 1]];
+          saveState();
+          renderPolaroids();
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.textContent = "Delete";
+        delBtn.addEventListener("click", () => {
+          state.polaroids.splice(idx, 1);
+          if (!state.polaroids.length) state.polaroids = structuredClone(DEFAULT_POLAROIDS);
+          saveState();
+          renderPolaroids();
+        });
+
+        meta.append(leftBtn, rightBtn, delBtn);
+        card.append(frame, capInput, dateInput, meta);
+        grid.appendChild(card);
+      });
+    }
+
+    function renderText() {
+      const gf = state.gfName.trim();
+      const yours = state.yourName.trim();
+      document.getElementById("brandTitle").textContent = gf ? `2027 · For ${gf}` : "2027 · For You";
+      document.getElementById("heroHeading").textContent = gf
+        ? `Happy New Year 2027, ${gf}`
+        : "Here’s to another year with you";
+      document.getElementById("closingNote").textContent = state.closingNote;
+      document.getElementById("signatureText").textContent = yours ? `Forever yours, ${yours}` : "Forever yours";
+
+      const list = document.getElementById("lanternList");
+      list.innerHTML = "";
+      state.lanterns.forEach((wish) => {
+        const chip = document.createElement("span");
+        chip.className = "lantern-chip";
+        chip.textContent = "🏮 " + wish;
+        list.appendChild(chip);
+      });
+    }
+
+    function openLightbox(idx) {
+      lightboxIndex = (idx + state.polaroids.length) % state.polaroids.length;
+      const item = state.polaroids[lightboxIndex];
+      const media = document.getElementById("lightboxMedia");
+      media.innerHTML = item.dataUrl
+        ? `<img src="${item.dataUrl}" alt="${item.caption || ""}" />`
+        : (item.svg || DEFAULT_POLAROIDS[0].svg);
+      document.getElementById("lightboxCaption").textContent =
+        `${item.caption || "Memory"}${item.date ? ` · ${item.date}` : ""}`;
+      document.getElementById("lightbox").classList.add("open");
+    }
+
+    // Countdown to Jan 1, 2027 local time
+    const targetDate = new Date(2027, 0, 1, 0, 0, 0).getTime();
+    function tickCountdown() {
+      const diff = Math.max(0, targetDate - Date.now());
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      document.getElementById("cdDays").textContent = String(d).padStart(2, "0");
+      document.getElementById("cdHours").textContent = String(h).padStart(2, "0");
+      document.getElementById("cdMins").textContent = String(m).padStart(2, "0");
+      document.getElementById("cdSecs").textContent = String(s).padStart(2, "0");
+    }
+    tickCountdown();
+    setInterval(tickCountdown, 1000);
+
+    // Stars & Fireworks
+    const canvas = document.getElementById("skyCanvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+    const stars = Array.from({ length: 90 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: Math.random() * 1.6 + 0.4,
+      a: Math.random()
+    }));
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+
+    function spawnBurst(cx = canvas.width * 0.5, cy = canvas.height * 0.3) {
+      const palette = ["#f6d59b", "#f3b5a3", "#ffd6e0", "#b8d8ff"];
+      for (let i = 0; i < 42; i++) {
+        const angle = (Math.PI * 2 * i) / 42 + Math.random() * 0.15;
+        const speed = Math.random() * 3.8 + 1.2;
+        particles.push({
+          x: cx, y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 1,
+          color: palette[i % palette.length]
+        });
+      }
+      if (soundOn) {
+        try {
+          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(180, audioCtx.currentTime + 0.25);
+          gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.25);
+          osc.connect(gain).connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.26);
+        } catch {}
+      }
+    }
+
+    function animateSky() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const st of stars) {
+        st.a += 0.015;
+        ctx.fillStyle = `rgba(251, 246, 243, ${0.35 + 0.45 * Math.sin(st.a)})`;
+        ctx.beginPath();
+        ctx.arc(st.x * canvas.width, st.y * canvas.height, st.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      particles = particles.filter((p) => p.life > 0.02);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.04;
+        p.life *= 0.96;
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(animateSky);
+    }
+    animateSky();
+
+    // Events
+    document.getElementById("envelopeBtn").addEventListener("click", () => {
+      document.getElementById("envelopeGate").style.display = "none";
+      document.getElementById("cardApp").classList.add("open");
+      spawnBurst(window.innerWidth * 0.5, window.innerHeight * 0.28);
+    });
+
+    document.getElementById("burstBtn").addEventListener("click", () => {
+      spawnBurst(
+        window.innerWidth * (0.25 + Math.random() * 0.5),
+        window.innerHeight * (0.18 + Math.random() * 0.25)
+      );
+    });
+
+    document.getElementById("soundBtn").addEventListener("click", (e) => {
+      soundOn = !soundOn;
+      e.target.textContent = soundOn ? "Sound: On" : "Sound: Off";
+    });
+
+    document.getElementById("drawSlipBtn").addEventListener("click", () => {
+      const slips = state.slips.length ? state.slips : DEFAULT_STATE.slips;
+      const pick = slips[Math.floor(Math.random() * slips.length)];
+      document.getElementById("activeSlip").textContent = `“${pick}”`;
+    });
+
+    document.getElementById("sendWishBtn").addEventListener("click", () => {
+      const input = document.getElementById("wishInput");
+      const val = input.value.trim();
+      if (!val) return;
+      state.lanterns.unshift(val);
+      input.value = "";
+      saveState();
+      renderText();
+      spawnBurst(window.innerWidth * 0.5, window.innerHeight * 0.35);
+    });
+
+    document.getElementById("photoUpload").addEventListener("change", (e) => handlePhotoFiles(e.target.files));
+    document.getElementById("drawerPhotoInput").addEventListener("change", (e) => handlePhotoFiles(e.target.files));
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "ny2027-card-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("importJsonInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const imported = JSON.parse(await file.text());
+        state = { ...structuredClone(DEFAULT_STATE), ...imported };
+        saveState();
+        renderText();
+        renderPolaroids();
+      } catch {}
+    });
+
+    const drawer = document.getElementById("drawer");
+    document.getElementById("customizeBtn").addEventListener("click", () => {
+      document.getElementById("gfNameInput").value = state.gfName;
+      document.getElementById("yourNameInput").value = state.yourName;
+      document.getElementById("closingInput").value = state.closingNote;
+      document.getElementById("slipsInput").value = state.slips.join("\n");
+      drawer.classList.add("open");
+    });
+    document.getElementById("closeDrawerBtn").addEventListener("click", () => drawer.classList.remove("open"));
+
+    document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+      state.gfName = document.getElementById("gfNameInput").value.trim();
+      state.yourName = document.getElementById("yourNameInput").value.trim();
+      state.closingNote = document.getElementById("closingInput").value.trim() || DEFAULT_STATE.closingNote;
+      const lines = document.getElementById("slipsInput").value.split("\n").map((s) => s.trim()).filter(Boolean);
+      if (lines.length) state.slips = lines;
+      saveState();
+      renderText();
+      drawer.classList.remove("open");
+    });
+
+    document.getElementById("resetSettingsBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = structuredClone(DEFAULT_STATE);
+      renderText();
+      renderPolaroids();
+      drawer.classList.remove("open");
+    });
+
+    document.getElementById("prevPhotoBtn").addEventListener("click", () => openLightbox(lightboxIndex - 1));
+    document.getElementById("nextPhotoBtn").addEventListener("click", () => openLightbox(lightboxIndex + 1));
+    document.getElementById("closeLightboxBtn").addEventListener("click", () =>
+      document.getElementById("lightbox").classList.remove("open")
+    );
+    window.addEventListener("keydown", (e) => {
+      const lb = document.getElementById("lightbox");
+      if (!lb.classList.contains("open")) return;
+      if (e.key === "Escape") lb.classList.remove("open");
+      if (e.key === "ArrowLeft") openLightbox(lightboxIndex - 1);
+      if (e.key === "ArrowRight") openLightbox(lightboxIndex + 1);
+    });
+
+    renderText();
+    renderPolaroids();
+  </script>
+</body>
+</html>
